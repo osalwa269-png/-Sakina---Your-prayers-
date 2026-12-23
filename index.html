@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#fff8f6">
+  <title>سكينة • رفيقة صلاتك</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #fff8f6;
+      --bg-soft: #fdecef;
+      --bg-card: #ffffff;
+      --accent: #d96b8a;
+      --accent-dark: #b94e6d;
+      --accent-soft: #f9d8e2;
+      --secondary: #6e9f86;
+      --secondary-soft: #e6f2eb;
+      --text-main: #4a2e38;
+      --text-muted: #8b6d77;
+      --border-soft: #f4dce3;
+      --hero-from: #e58ba7;
+      --hero-to: #c95679;
+      --shadow-soft: 0 10px 30px -12px rgba(217, 107, 138, 0.22);
+    }
+
+    body[data-theme="lavender"] {
+      --bg-page: #f8f6ff;
+      --bg-soft: #eee9fc;
+      --bg-card: #ffffff;
+      --accent: #8b6fc9;
+      --accent-dark: #6d52ab;
+      --accent-soft: #e2daf7;
+      --secondary: #d48ba8;
+      --secondary-soft: #f8e9f0;
+      --text-main: #352b4c;
+      --text-muted: #766b91;
+      --border-soft: #e4ddf6;
+      --hero-from: #a991e8;
+      --hero-to: #7a5ec0;
+      --shadow-soft: 0 10px 30px -12px rgba(139, 111, 201, 0.22);
+    }
+
+    body[data-theme="sage"] {
+      --bg-page: #f6faf7;
+      --bg-soft: #e5f1e8;
+      --bg-card: #ffffff;
+      --accent: #5e9077;
+      --accent-dark: #46715b;
+      --accent-soft: #d5e8dc;
+      --secondary: #d59a84;
+      --secondary-soft: #f9ece7;
+      --text-main: #293e34;
+      --text-muted: #657c71;
+      --border-soft: #d9e8de;
+      --hero-from: #7fb096;
+      --hero-to: #4d7e65;
+      --shadow-soft: 0 10px 30px -12px rgba(94, 144, 119, 0.22);
+    }
+
+    body[data-theme="peach"] {
+      --bg-page: #fff9f4;
+      --bg-soft: #fcece0;
+      --bg-card: #ffffff;
+      --accent: #d9825b;
+      --accent-dark: #b96641;
+      --accent-soft: #f8dccb;
+      --secondary: #7c9b8e;
+      --secondary-soft: #e8f1ed;
+      --text-main: #4a3329;
+      --text-muted: #8c7063;
+      --border-soft: #f3dfd2;
+      --hero-from: #e79e78;
+      --hero-to: #c86f47;
+      --shadow-soft: 0 10px 30px -12px rgba(217, 130, 91, 0.22);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, var(--bg-soft) 0%, transparent 40%),
+        radial-gradient(circle at 88% 18%, var(--secondary-soft) 0%, transparent 36%),
+        var(--bg-page);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    .font-serif-ar { font-family: 'Amiri', serif; }
+
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+      padding: 16px 16px calc(98px + env(safe-area-inset-bottom));
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--hero-from) 0%, var(--hero-to) 100%);
+      border-radius: 26px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      top: -55px;
+      left: -40px;
+    }
+
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      bottom: -35px;
+      right: -25px;
+    }
+
+    .rest-banner {
+      background: linear-gradient(135deg, #efe9fb 0%, #e4d9f7 100%);
+      border: 1px solid #d7c7f3;
+      color: #46326e;
+    }
+
+    .prayer-item {
+      transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card);
+    }
+
+    .prayer-item:active { transform: scale(0.985); }
+
+    .prayer-item.done {
+      background: var(--bg-soft);
+      border-color: var(--accent-soft);
+    }
+
+    .prayer-item.current {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .check-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .prayer-item.done .check-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .prayer-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      color: var(--accent-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-bar-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      padding: 0 0 env(safe-area-inset-bottom);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .nav-bar {
+      width: 100%;
+      max-width: 560px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      padding: 8px 10px;
+    }
+
+    .nav-btn {
+      color: var(--text-muted);
+      transition: color 0.18s ease, background-color 0.18s ease;
+      border-radius: 14px;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+    }
+
+    .nav-btn.active {
+      color: var(--accent-dark);
+      background: var(--bg-soft);
+      font-weight: 700;
+    }
+
+    .tab-pane { display: none; animation: fadeIn 0.22s ease; }
+    .tab-pane.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-page);
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+
+    .chip-btn.done {
+      background: var(--secondary-soft);
+      border-color: var(--secondary);
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--text-main);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(74, 46, 56, 0.2);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .toggle-switch {
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: #e5d8dc;
+      position: relative;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch.on { background: var(--accent); }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #fff;
+      top: 3px;
+      right: 3px;
+      transition: transform 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .toggle-switch.on::after { transform: translateX(-20px); }
+
+    .compass-ring {
+      width: 216px;
+      height: 216px;
+      border-radius: 999px;
+      border: 6px solid var(--accent-soft);
+      background: radial-gradient(circle, #fff 55%, var(--bg-soft) 100%);
+      position: relative;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .tasbih-btn {
+      width: 170px;
+      height: 170px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, var(--hero-from), var(--hero-to));
+      color: #fff;
+      box-shadow: 0 14px 32px -8px rgba(217, 107, 138, 0.42);
+      transition: transform 0.1s ease;
+    }
+
+    .tasbih-btn:active { transform: scale(0.95); }
+
+    /* Full-screen calm Focus Overlay */
+    .focus-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background:
+        radial-gradient(circle at 20% 20%, var(--bg-soft) 0%, transparent 45%),
+        var(--bg-page);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(36px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom));
+      text-align: center;
+    }
+
+    .focus-overlay.open { display: flex; }
+
+    .breath-ring {
+      width: 192px;
+      height: 192px;
+      border-radius: 999px;
+      border: 2px solid var(--accent);
+      background: var(--bg-card);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: breathe 6s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 36, 44, 0.42);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 95;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .subtle-scrollbar::-webkit-scrollbar { height: 0; width: 0; }
+  </style>
+</head>
+<body data-theme="rose">
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Confirm Reset Modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="card w-full max-w-sm p-5 text-center">
+      <div class="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center" style="background: var(--bg-soft); color: var(--accent-dark);">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <h3 id="modalTitle" class="font-bold text-lg mb-1">متأكدة إنك عايزة تمسحي البيانات؟</h3>
+      <p class="text-sm mb-5" style="color: var(--text-muted);">هترجع الصلوات والأذكار للبداية من جديد على الجهاز ده بس.</p>
+      <div class="flex gap-2.5">
+        <button id="modalCancel" class="flex-1 py-2.5 rounded-2xl text-sm font-bold pill-btn">لأ، خلّيها</button>
+        <button id="modalConfirm" class="flex-1 py-2.5 rounded-2xl text-sm font-bold text-white" style="background: var(--accent);">أيوه، امسحي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calm Focus Overlay -->
+  <div id="focusOverlay" class="focus-overlay" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md flex items-center justify-between">
+      <span class="text-xs font-bold flex items-center gap-1.5" style="color: var(--accent-dark);">
+        <i data-lucide="shield" class="w-4 h-4"></i>
+        <span>جلسة الخشوع</span>
+      </span>
+      <button id="closeFocusBtn" class="px-3 py-1.5 rounded-full text-xs font-bold pill-btn flex items-center gap-1">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        <span>إنهاء</span>
+      </button>
+    </div>
+
+    <div class="flex flex-col items-center">
+      <p id="focusPrayerLabel" class="text-sm mb-6" style="color: var(--text-muted);">سيبي الموبايل بهدوء وأقبلي على صلاتك</p>
+      <div class="breath-ring">
+        <span id="focusTimerText" class="text-4xl font-extrabold tabular-nums" dir="ltr" style="color: var(--text-main);">05:00</span>
+        <span class="text-xs mt-1" style="color: var(--accent-dark);">وقت السكينة</span>
+      </div>
+      <p class="font-serif-ar text-xl leading-loose mt-8 max-w-xs" style="color: var(--text-main);">
+        اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ
+      </p>
+    </div>
+
+    <div class="w-full max-w-sm space-y-3">
+      <div class="flex justify-center gap-2">
+        <button class="focus-preset pill-btn active px-3.5 py-1.5 rounded-full text-xs font-bold" data-min="5">5 د</button>
+        <button class="focus-preset pill-btn px-3.5 py-1.5 rounded-full text-xs font-bold" data-min="10">10 د</button>
+        <button class="focus-preset pill-btn px-3.5 py-1.5 rounded-full text-xs font-bold" data-min="15">15 د</button>
+      </div>
+      <button id="focusDoneBtn" class="w-full py-3.5 rounded-2xl text-sm font-bold text-white flex items-center justify-center gap-2" style="background: var(--accent);">
+        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+        <span>صلّيت — تسجيل وإغلاق</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between mb-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background: var(--bg-soft); color: var(--accent-dark);">
+            <i data-lucide="moon-star" class="w-4 h-4"></i>
+          </div>
+          <h1 class="text-xl font-extrabold tracking-tight">سكينة</h1>
+        </div>
+        <p id="headerDates" class="text-xs mt-1" style="color: var(--text-muted);">الأربعاء، ٢٣ ديسمبر ٢٠٢٦ • ١٤ رجب ١٤٤٨ هـ</p>
+      </div>
+      <button id="quickRestToggle" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all" style="background: var(--bg-card); border: 1px solid var(--border-soft); color: var(--text-main);">
+        <i id="quickRestIcon" data-lucide="heart" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+        <span id="quickRestText">أيام الراحة</span>
+      </button>
+    </header>
+
+    <!-- HOME TAB -->
+    <section id="tab-home" class="tab-pane active space-y-4">
+      <!-- Greeting + Hero Countdown Card -->
+      <div class="hero-card p-5 text-white">
+        <div class="relative z-10 flex items-start justify-between gap-3">
+          <div>
+            <p id="greetingText" class="text-sm font-medium opacity-95">مساء السكينة يا جميلة</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span class="text-xs opacity-90">الصلاة القادمة:</span>
+              <span id="nextPrayerName" class="text-2xl font-extrabold">الفجر</span>
+            </div>
+            <p id="nextPrayerTimeLabel" class="text-xs opacity-90 mt-0.5">الساعة ٥:١٥ ص • مدينة 15 مايو</p>
+          </div>
+          <div class="text-center rounded-2xl px-3 py-2" style="background: rgba(74, 46, 56, 0.22); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.32);">
+            <div class="text-[10px] opacity-95">سلسلتك</div>
+            <div id="heroStreakCount" class="text-xl font-extrabold leading-tight">٠</div>
+            <div class="text-[10px] opacity-95" id="heroStreakSub">يوم متتالي</div>
+          </div>
+        </div>
+
+        <div class="relative z-10 mt-4 pt-3 flex items-center justify-between" style="border-top: 1px solid rgba(255,255,255,0.25);">
+          <div>
+            <div class="text-[11px] opacity-90">متبقي على الأذان</div>
+            <div id="countdownClock" class="text-2xl font-extrabold tracking-wider tabular-nums" dir="ltr">00:00:00</div>
+          </div>
+          <div class="text-left">
+            <div class="text-[11px] opacity-90">إنجاز النهارده</div>
+            <div id="todayProgressLabel" class="text-lg font-bold">٠ من ٥</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rest Mode Banner -->
+      <div id="restBanner" class="hidden rest-banner rounded-2xl p-4">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background: rgba(109, 82, 171, 0.14); color: #5b3e96;">
+            <i data-lucide="heart" class="w-5 h-5"></i>
+          </div>
+          <div class="flex-1">
+            <h2 class="font-bold text-sm">في فترة الحيض (أيام الراحة)</h2>
+            <p class="text-xs mt-1 leading-relaxed opacity-90">سلسلة صلواتك محفوظة ومش هتتحسب فوات أبداً. ارتاحي وتقدري تعمّري يومك بالذكر والدعاء اللطيف.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Focus Button -->
+      <button id="homeFocusLaunch" class="card w-full p-3.5 flex items-center justify-between gap-3 text-right">
+        <div class="flex items-center gap-3">
+          <div class="prayer-icon-box"><i data-lucide="shield" class="w-4 h-4"></i></div>
+          <div>
+            <div class="font-bold text-sm">وضع الخشوع</div>
+            <div class="text-xs" style="color: var(--text-muted);">غطّي الشاشة بمؤقت هادئ وقت الصلاة</div>
+          </div>
+        </div>
+        <i data-lucide="chevron-left" class="w-4 h-4" style="color: var(--text-muted);"></i>
+      </button>
+
+      <!-- Daily 5 Prayers Checklist -->
+      <div id="prayersCard" class="card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-bold text-base flex items-center gap-1.5">
+            <span>صلواتك اليوم</span>
+            <span class="text-xs font-normal" style="color: var(--text-muted);">(اضغطي بعد ما تصلّي)</span>
+          </h2>
+          <span id="prayerPercentBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background: var(--bg-soft); color: var(--accent-dark);">0%</span>
+        </div>
+
+        <div id="prayerList" class="space-y-2.5"></div>
+
+        <!-- Optional Sunnah Mini Chips -->
+        <div class="mt-4 pt-3" style="border-top: 1px dashed var(--border-soft);">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold" style="color: var(--text-muted);">نوافل خفيفة (اختياري)</span>
+            <span class="text-[11px]" style="color: var(--text-muted);">لأجر زيادة وقلب مرتاح</span>
+          </div>
+          <div id="sunnahChips" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Alternative Worship Checklist (Rest Mode) -->
+      <div id="restWorshipCard" class="hidden card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-bold text-base">عبادات لطيفة لأيام الراحة</h2>
+          <span id="restWorshipCount" class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background: #eee9fc; color: #6d52ab;">٠ / ٤</span>
+        </div>
+        <div id="restWorshipList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Daily Ayah / Whisper -->
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1" style="background: var(--secondary-soft); color: var(--secondary);">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>همسة لقلبك اليوم</span>
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button id="nextWhisperBtn" class="text-xs font-bold px-2.5 py-1 rounded-xl pill-btn">غيرها</button>
+            <button id="copyWhisperBtn" class="text-xs font-bold px-2.5 py-1 rounded-xl pill-btn">نسخ</button>
+          </div>
+        </div>
+        <p id="whisperText" class="font-serif-ar text-xl leading-loose text-center my-2 px-1" style="color: var(--text-main);"></p>
+        <p id="whisperSource" class="text-xs text-center" style="color: var(--text-muted);"></p>
+      </div>
+    </section>
+
+    <!-- TRACKER TAB -->
+    <section id="tab-tracker" class="tab-pane space-y-4">
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-bold text-base">انتظامك آخر ٧ أيام</h2>
+            <p class="text-xs" style="color: var(--text-muted);">بدون لوم أو ضغط — كل خطوة بتفرق</p>
+          </div>
+          <div class="text-center px-3 py-1 rounded-2xl" style="background: var(--bg-soft);">
+            <div id="trackerStreak" class="font-extrabold text-lg leading-none" style="color: var(--accent-dark);">٠</div>
+            <div class="text-[10px]" style="color: var(--text-muted);">يوم متواصل</div>
+          </div>
+        </div>
+
+        <div class="relative h-48 w-full">
+          <canvas id="weeklyChart"></canvas>
+        </div>
+
+        <div id="sevenDaysStrip" class="grid grid-cols-7 gap-1.5 mt-4"></div>
+        <div class="flex items-center justify-center gap-4 mt-3 text-[11px]" style="color: var(--text-muted);">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--accent);"></span> كاملة</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--accent-soft);"></span> جزئية</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: #b9a1e3;"></span> راحة</span>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <h3 class="font-bold text-base mb-3">ملخص كل صلاة (آخر ٧ أيام)</h3>
+        <div id="perPrayerBars" class="space-y-3"></div>
+        <p id="trackerTip" class="text-xs mt-4 p-3 rounded-2xl leading-relaxed" style="background: var(--bg-soft); color: var(--text-main);"></p>
+      </div>
+
+      <div class="card p-4 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-bold text-sm">تسجيل اليوم كـ "يوم راحة"</h3>
+          <p class="text-xs mt-0.5" style="color: var(--text-muted);">بيحافظ على سلسلتك في أيام العذر الشرعي</p>
+        </div>
+        <button id="trackerRestToggle" class="toggle-switch" role="switch" aria-checked="false"></button>
+      </div>
+    </section>
+
+    <!-- AZKAR, QURAN & TASBIH TAB -->
+    <section id="tab-azkar" class="tab-pane space-y-4">
+      <div class="card p-5 text-center">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-bold text-base">السبحة اللطيفة</h2>
+          <div class="flex gap-1">
+            <button class="tasbih-target px-2.5 py-1 rounded-full text-xs font-bold pill-btn active" data-target="33">33</button>
+            <button class="tasbih-target px-2.5 py-1 rounded-full text-xs font-bold pill-btn" data-target="99">99</button>
+            <button class="tasbih-target px-2.5 py-1 rounded-full text-xs font-bold pill-btn" data-target="100">100</button>
+            <button class="tasbih-target px-2.5 py-1 rounded-full text-xs font-bold pill-btn" data-target="0">مفتوح</button>
+          </div>
+        </div>
+
+        <select id="tasbihPhrase" class="w-full mt-1 mb-4 px-3 py-2 rounded-2xl text-sm font-bold text-center outline-none" style="background: var(--bg-soft); color: var(--text-main); border: 1px solid var(--border-soft);">
+          <option value="سبحان الله">سبحان الله</option>
+          <option value="الحمد لله">الحمد لله</option>
+          <option value="لا إله إلا الله">لا إله إلا الله</option>
+          <option value="الله أكبر">الله أكبر</option>
+          <option value="أستغفر الله وأتوب إليه">أستغفر الله وأتوب إليه</option>
+          <option value="اللهم صلِّ وسلّم على نبينا محمد">اللهم صلِّ وسلّم على نبينا محمد</option>
+          <option value="لا حول ولا قوة إلا بالله">لا حول ولا قوة إلا بالله</option>
+        </select>
+
+        <div class="flex flex-col items-center justify-center">
+          <button id="tasbihBtn" class="tasbih-btn flex flex-col items-center justify-center select-none">
+            <span id="tasbihCount" class="text-5xl font-extrabold tabular-nums">0</span>
+            <span id="tasbihTargetLabel" class="text-xs opacity-90 mt-1">من 33</span>
+          </button>
+          <div class="flex items-center gap-3 mt-4">
+            <button id="tasbihResetBtn" class="px-4 py-1.5 rounded-full text-xs font-bold pill-btn">تصفير</button>
+            <span class="text-xs" style="color: var(--text-muted);">المجموع الكلي: <strong id="tasbihTotal" style="color: var(--text-main);">0</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto subtle-scrollbar pb-1" id="azkarTabs">
+        <button class="azkar-cat pill-btn active px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap" data-cat="quran">سور قصيرة</button>
+        <button class="azkar-cat pill-btn px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap" data-cat="morning">أذكار الصباح</button>
+        <button class="azkar-cat pill-btn px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap" data-cat="evening">أذكار المساء</button>
+        <button class="azkar-cat pill-btn px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap" data-cat="afterPrayer">بعد الصلاة</button>
+        <button class="azkar-cat pill-btn px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap" data-cat="hearts">أدعية للقلب</button>
+      </div>
+
+      <div id="azkarList" class="space-y-3"></div>
+    </section>
+
+    <!-- QIBLA TAB -->
+    <section id="tab-qibla" class="tab-pane space-y-4">
+      <div class="card p-5 text-center">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="font-bold text-base">اتجاه القبلة</h2>
+          <span id="qiblaCityBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background: var(--bg-soft); color: var(--accent-dark);">القاهرة • 136.2°</span>
+        </div>
+        <p class="text-xs mb-4" style="color: var(--text-muted);">المسافة إلى الكعبة المشرفة: <strong id="qiblaDistance">1,288 كم</strong> (جنوب شرق)</p>
+
+        <div class="flex justify-center my-2">
+          <div class="compass-ring flex items-center justify-center">
+            <span class="absolute top-2.5 text-xs font-bold" style="color: var(--text-muted);">ش</span>
+            <span class="absolute bottom-2.5 text-xs font-bold" style="color: var(--text-muted);">ج</span>
+            <span class="absolute right-3 text-xs font-bold" style="color: var(--text-muted);">ق</span>
+            <span class="absolute left-3 text-xs font-bold" style="color: var(--text-muted);">غ</span>
+
+            <div id="compassDial" class="w-40 h-40 rounded-full relative transition-transform duration-150" style="transform: rotate(0deg);">
+              <div id="kaabaPointer" class="absolute inset-0 flex justify-center" style="transform: rotate(136.2deg);">
+                <div class="flex flex-col items-center -mt-3">
+                  <div class="w-7 h-7 rounded-full flex items-center justify-center text-white shadow-sm" style="background: var(--accent);">
+                    <i data-lucide="navigation-2" class="w-4 h-4"></i>
+                  </div>
+                  <div class="w-1 h-16 rounded-full" style="background: linear-gradient(to bottom, var(--accent), transparent);"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="w-8 h-8 rounded-full absolute flex items-center justify-center shadow-sm" style="background: var(--bg-card); border: 2px solid var(--accent-soft); color: var(--accent-dark);">
+              <i data-lucide="compass" class="w-4 h-4"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 space-y-2">
+          <div class="flex items-center justify-between text-xs px-1" style="color: var(--text-muted);">
+            <span>دوّري البوصلة يدوياً للتجربة</span>
+            <span id="headingReadout">0°</span>
+          </div>
+          <input id="manualHeadingSlider" type="range" min="0" max="359" value="0" class="w-full accent-pink-400">
+          <div class="flex gap-2 pt-1">
+            <button id="enableCompassBtn" class="flex-1 py-2.5 rounded-2xl text-xs font-bold text-white" style="background: var(--accent);">تفعيل بوصلة الموبايل</button>
+            <button id="gpsUpdateBtn" class="flex-1 py-2.5 rounded-2xl text-xs font-bold pill-btn">تحديث بالموقع (GPS)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base">جدول مواقيت اليوم</h3>
+          <button id="refreshTimesBtn" class="text-xs font-bold px-2.5 py-1 rounded-xl pill-btn">تحديث المواقيت</button>
+        </div>
+        <div id="fullTimetable" class="divide-y" style="border-color: var(--border-soft);"></div>
+        <p id="timesSourceNote" class="text-[11px] mt-3 text-center" style="color: var(--text-muted);">القاهرة / مدينة 15 مايو — الهيئة المصرية العامة للمساحة (٢٣ ديسمبر ٢٠٢٦)</p>
+      </div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section id="tab-settings" class="tab-pane space-y-4">
+      <div class="card p-4 space-y-3">
+        <h2 class="font-bold text-base">التخصيص اللطيف</h2>
+        <div>
+          <label for="nicknameInput" class="block text-xs font-bold mb-1" style="color: var(--text-muted);">تحبي أناديكِ بإيه في التطبيق؟</label>
+          <input id="nicknameInput" type="text" placeholder="مثلاً: جميلة، قمر، أو اسمك..." class="w-full px-3.5 py-2.5 rounded-2xl text-sm outline-none" style="background: var(--bg-page); border: 1px solid var(--border-soft); color: var(--text-main);">
+        </div>
+
+        <div>
+          <span class="block text-xs font-bold mb-2" style="color: var(--text-muted);">اختاري الألوان اللي تريح عينك</span>
+          <div class="grid grid-cols-4 gap-2" id="themePicker">
+            <button class="theme-opt p-2 rounded-2xl text-center border transition-all" data-theme="rose" style="background: #fdecef; border-color: #d96b8a;">
+              <div class="w-6 h-6 rounded-full mx-auto mb-1" style="background: #d96b8a;"></div>
+              <div class="text-[11px] font-bold">وردي</div>
+            </button>
+            <button class="theme-opt p-2 rounded-2xl text-center border transition-all" data-theme="lavender" style="background: #eee9fc; border-color: #e4ddf6;">
+              <div class="w-6 h-6 rounded-full mx-auto mb-1" style="background: #8b6fc9;"></div>
+              <div class="text-[11px] font-bold">لافندر</div>
+            </button>
+            <button class="theme-opt p-2 rounded-2xl text-center border transition-all" data-theme="sage" style="background: #e5f1e8; border-color: #d9e8de;">
+              <div class="w-6 h-6 rounded-full mx-auto mb-1" style="background: #5e9077;"></div>
+              <div class="text-[11px] font-bold">مريمية</div>
+            </button>
+            <button class="theme-opt p-2 rounded-2xl text-center border transition-all" data-theme="peach" style="background: #fcece0; border-color: #f3dfd2;">
+              <div class="w-6 h-6 rounded-full mx-auto mb-1" style="background: #d9825b;"></div>
+              <div class="text-[11px] font-bold">خوخي</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-4 space-y-4">
+        <h2 class="font-bold text-base">الراحة والأسلوب</h2>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-sm">وضع العذر الشرعي (أيام الراحة)</div>
+            <div class="text-xs" style="color: var(--text-muted);">يحمي سلسلتك ويبدّل المهام بالذكر والدعاء</div>
+          </div>
+          <button id="settingsRestToggle" class="toggle-switch" role="switch" aria-checked="false"></button>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-sm">نغمة السبحة الهادئة</div>
+            <div class="text-xs" style="color: var(--text-muted);">صوت خفيف ولطيف عند إكمال العدد</div>
+          </div>
+          <button id="soundToggle" class="toggle-switch on" role="switch" aria-checked="true"></button>
+        </div>
+
+        <div class="p-3 rounded-2xl text-xs leading-relaxed" style="background: var(--secondary-soft); color: var(--text-main);">
+          <strong>بدون وضع "ذكرني لحقني"</strong> — تصميم لطيف يطمنك من غير إشعارات مزعجة أو شعور بالذنب.
+        </div>
+      </div>
+
+      <div class="card p-4 space-y-3">
+        <h2 class="font-bold text-base">إعدادات المواقيت</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="citySelect" class="block text-xs font-bold mb-1" style="color: var(--text-muted);">المدينة</label>
+            <select id="citySelect" class="w-full px-3 py-2 rounded-2xl text-xs font-bold outline-none" style="background: var(--bg-page); border: 1px solid var(--border-soft); color: var(--text-main);">
+              <option value="Cairo">القاهرة / 15 مايو</option>
+              <option value="Alexandria">الإسكندرية</option>
+              <option value="Giza">الجيزة</option>
+              <option value="Mansoura">المنصورة</option>
+              <option value="Aswan">أسوان</option>
+              <option value="Makkah">مكة المكرمة</option>
+              <option value="Madinah">المدينة المنورة</option>
+              <option value="Riyadh">الرياض</option>
+              <option value="Dubai">دبي</option>
+            </select>
+          </div>
+          <div>
+            <label for="methodSelect" class="block text-xs font-bold mb-1" style="color: var(--text-muted);">طريقة الحساب</label>
+            <select id="methodSelect" class="w-full px-3 py-2 rounded-2xl text-xs font-bold outline-none" style="background: var(--bg-page); border: 1px solid var(--border-soft); color: var(--text-main);">
+              <option value="5">الهيئة المصرية</option>
+              <option value="4">أم القرى</option>
+              <option value="3">رابطة العالم الإسلامي</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-4 space-y-2.5">
+        <h2 class="font-bold text-base">بياناتك الخاصة</h2>
+        <p class="text-xs" style="color: var(--text-muted);">كل سجل صلواتك وأذكارك محفوظ على جهازك فقط بخصوصية تامة.</p>
+        <div class="flex gap-2">
+          <button id="exportBtn" class="flex-1 py-2.5 rounded-2xl text-xs font-bold pill-btn">تصدير نسخة احتياطية</button>
+          <button id="resetAllBtn" class="flex-1 py-2.5 rounded-2xl text-xs font-bold" style="background: #fce8ed; color: #b94e6d;">مسح البيانات</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="nav-bar-wrap">
+    <nav class="nav-bar" aria-label="التنقل الرئيسي">
+      <button class="nav-btn active" data-tab="home">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span>الرئيسية</span>
+      </button>
+      <button class="nav-btn" data-tab="tracker">
+        <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+        <span>التقدم</span>
+      </button>
+      <button class="nav-btn" data-tab="azkar">
+        <i data-lucide="book-open" class="w-5 h-5"></i>
+        <span>الأذكار</span>
+      </button>
+      <button class="nav-btn" data-tab="qibla">
+        <i data-lucide="compass" class="w-5 h-5"></i>
+        <span>القبلة</span>
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <i data-lucide="settings" class="w-5 h-5"></i>
+        <span>المزيد</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'sakina_app_state_v1';
+
+    const PRAYERS = [
+      { key: 'Fajr', name: 'الفجر', icon: 'sunrise' },
+      { key: 'Dhuhr', name: 'الظهر', icon: 'sun' },
+      { key: 'Asr', name: 'العصر', icon: 'cloud-sun' },
+      { key: 'Maghrib', name: 'المغرب', icon: 'sunset' },
+      { key: 'Isha', name: 'العشاء', icon: 'moon' }
+    ];
+
+    const SUNNAH_LIST = [
+      { key: 'fajrSunnah', name: 'سنة الفجر' },
+      { key: 'duha', name: 'الضحى' },
+      { key: 'witr', name: 'الوتر' },
+      { key: 'quran', name: 'ورد قرآن' }
+    ];
+
+    const REST_WORSHIP = [
+      { key: 'istighfar', name: 'استغفار ١٠٠ مرة', note: 'أستغفر الله العظيم وأتوب إليه' },
+      { key: 'salawat', name: 'الصلاة على النبي', note: 'اللهم صلِّ وسلم على نبينا محمد' },
+      { key: 'listen', name: 'استماع سورة مريحة', note: 'سورة يوسف، مريم، أو يس' },
+      { key: 'dua', name: 'دعاء من قلبك', note: 'اللهم إني أسألك السكينة والرضا' }
+    ];
+
+    const WHISPERS = [
+      { text: '﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾', source: 'سورة الرعد • آية ٢٨' },
+      { text: '﴿ فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا ﴾', source: 'سورة الشرح • آية ٥-٦' },
+      { text: '﴿ وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ ﴾', source: 'سورة غافر • آية ٦٠' },
+      { text: '﴿ وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ ﴾', source: 'سورة الضحى • آية ٥' },
+      { text: '﴿ لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ﴾', source: 'سورة البقرة • آية ٢٨٦' },
+      { text: '﴿ وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ ﴾', source: 'سورة الحديد • آية ٤' },
+      { text: 'ربنا هب لقلبي طمأنينةً لا تزول، ويسّر لي أمري كلّه بلطفك يا كريم.', source: 'دعاء لطيف ليومك' }
+    ];
+
+    const AZKAR_DATA = {
+      quran: [
+        { id: 'q1', title: 'سورة الفاتحة', text: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ۝', count: 1 },
+        { id: 'q2', title: 'آية الكرسي', text: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ ۝', count: 1 },
+        { id: 'q3', title: 'سورة الإخلاص', text: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ۝', count: 3 },
+        { id: 'q4', title: 'سورة الفلق', text: 'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ ۝', count: 3 },
+        { id: 'q5', title: 'سورة الناس', text: 'قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ ۝', count: 3 }
+      ],
+      morning: [
+        { id: 'm1', title: 'دعاء الصباح', text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.', count: 1 },
+        { id: 'm2', title: 'سؤال الخير', text: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا.', count: 1 },
+        { id: 'm3', title: 'الرضا', text: 'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا.', count: 3 },
+        { id: 'm4', title: 'التوكل', text: 'حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.', count: 7 },
+        { id: 'm5', title: 'تسبيح', text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.', count: 33 }
+      ],
+      evening: [
+        { id: 'e1', title: 'دعاء المساء', text: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.', count: 1 },
+        { id: 'e2', title: 'التحصين', text: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.', count: 3 },
+        { id: 'e3', title: 'الاستعاذة', text: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.', count: 3 },
+        { id: 'e4', title: 'العافية', text: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ.', count: 1 }
+      ],
+      afterPrayer: [
+        { id: 'p1', title: 'بعد السلام', text: 'أَسْتَغْفِرُ اللَّهَ (ثلاثاً)، اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ.', count: 1 },
+        { id: 'p2', title: 'التسبيح', text: 'سُبْحَانَ اللَّهِ.', count: 33 },
+        { id: 'p3', title: 'التحميد', text: 'الْحَمْدُ لِلَّهِ.', count: 33 },
+        { id: 'p4', title: 'التكبير', text: 'اللَّهُ أَكْبَرُ.', count: 33 },
+        { id: 'p5', title: 'دعاء', text: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ.', count: 1 }
+      ],
+      hearts: [
+        { id: 'h1', title: 'دعاء الهم', text: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ، وَأَعُوذُ بِكَ مِنَ الْجُبْنِ وَالْبُخْلِ.', count: 1 },
+        { id: 'h2', title: 'الاستغاثة', text: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.', count: 3 },
+        { id: 'h3', title: 'شرح الصدر', text: 'رَبِّ اشْرَحْ لِي صَدْرِي، وَيَسِّرْ لِي أَمْرِي.', count: 3 },
+        { id: 'h4', title: 'الطمأنينة', text: 'اللَّهُمَّ اجْعَلْ قَلْبِي مُطْمَئِنًّا بِذِكْرِكَ، رَاضِيًا بِقَدَرِكَ، شَاكِرًا لِنِعَمِكَ.', count: 1 }
+      ]
+    };
+
+    const DEFAULT_TIMES = {
+      Fajr: '05:15',
+      Sunrise: '06:48',
+      Dhuhr: '11:54',
+      Asr: '14:42',
+      Maghrib: '17:00',
+      Isha: '18:24'
+    };
+
+    const CITY_META = {
+      Cairo: { label: 'القاهرة / 15 مايو', country: 'Egypt', qibla: 136.2, dist: 1288 },
+      Alexandria: { label: 'الإسكندرية', country: 'Egypt', qibla: 135.5, dist: 1465 },
+      Giza: { label: 'الجيزة', country: 'Egypt', qibla: 136.1, dist: 1291 },
+      Mansoura: { label: 'المنصورة', country: 'Egypt', qibla: 138.6, dist: 1369 },
+      Aswan: { label: 'أسوان', country: 'Egypt', qibla: 109.1, dist: 760 },
+      Makkah: { label: 'مكة المكرمة', country: 'Saudi Arabia', qibla: 0, dist: 0 },
+      Madinah: { label: 'المدينة المنورة', country: 'Saudi Arabia', qibla: 177.2, dist: 340 },
+      Riyadh: { label: 'الرياض', country: 'Saudi Arabia', qibla: 244.4, dist: 790 },
+      Dubai: { label: 'دبي', country: 'United Arab Emirates', qibla: 258.6, dist: 1580 }
+    };
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getDateKeyOffset(daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function defaultState() {
+      return {
+        theme: 'rose',
+        nickname: '',
+        soundEnabled: true,
+        city: 'Cairo',
+        method: '5',
+        times: { ...DEFAULT_TIMES },
+        hijriLabel: '١٤ رجب ١٤٤٨ هـ',
+        qiblaAngle: 136.2,
+        qiblaDist: 1288,
+        timesSource: 'القاهرة / مدينة 15 مايو — الهيئة المصرية العامة للمساحة',
+        days: {},
+        tasbih: { count: 0, target: 33, total: 0, phrase: 'سبحان الله' },
+        azkarProgress: {},
+        activeAzkarCat: 'quran',
+        whisperIdx: 0
+      };
+    }
+
+    let state = loadState();
+    let chartInstance = null;
+    let countdownTimer = null;
+    let focusInt = null;
+    let focusSecLeft = 300;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          times: { ...DEFAULT_TIMES, ...(parsed.times || {}) },
+          tasbih: { ...defaultState().tasbih, ...(parsed.tasbih || {}) },
+          days: parsed.days || {},
+          azkarProgress: parsed.azkarProgress || {}
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function ensureDay(key) {
+      if (!state.days[key]) {
+        state.days[key] = { prayers: {}, sunnah: {}, rest: false, restActs: {} };
+      }
+      return state.days[key];
+    }
+
+    function toArabicNum(num) {
+      const map = '٠١٢٣٤٥٦٧٨٩';
+      return String(num).replace(/\d/g, d => map[d]);
+    }
+
+    function format12h(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return hhmm || '--:--';
+      const [hRaw, mRaw] = hhmm.split(':');
+      let h = parseInt(hRaw, 10);
+      const m = parseInt(mRaw, 10);
+      if (Number.isNaN(h) || Number.isNaN(m)) return '--:--';
+      const suffix = h >= 12 ? 'م' : 'ص';
+      h = h % 12 || 12;
+      return `${toArabicNum(h)}:${toArabicNum(String(m).padStart(2, '0'))} ${suffix}`;
+    }
+
+    function parseMinutes(hhmm) {
+      const [h, m] = hhmm.split(':').map(n => parseInt(n, 10));
+      return h * 60 + m;
+    }
+
+    function computeLastThird(maghrib, fajr) {
+      const mMin = parseMinutes(maghrib);
+      let fMin = parseMinutes(fajr);
+      if (fMin <= mMin) fMin += 1440;
+      const startMin = (mMin + Math.round(((fMin - mMin) * 2) / 3)) % 1440;
+      return `${String(Math.floor(startMin / 60)).padStart(2, '0')}:${String(startMin % 60).padStart(2, '0')}`;
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function playChime(isComplete = false) {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isComplete ? 659.25 : 523.25, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (isComplete ? 0.35 : 0.14));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + (isComplete ? 0.36 : 0.15));
+      } catch (e) {}
+    }
+
+    function softConfetti() {
+      if (typeof confetti !== 'function') return;
+      try {
+        confetti({
+          particleCount: 42,
+          spread: 60,
+          origin: { y: 0.7 },
+          colors: ['#d96b8a', '#f6b3c6', '#8b6fc9', '#6e9f86', '#fcece0']
+        });
+      } catch (e) {}
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      const todayObj = state.days[getTodayKey()];
+      const todayCount = todayObj ? PRAYERS.filter(p => todayObj.prayers[p.key]).length : 0;
+      const todayComplete = todayObj && (todayObj.rest || todayCount === 5);
+      for (let i = todayComplete ? 0 : 1; i < 120; i++) {
+        const day = state.days[getDateKeyOffset(i)];
+        if (!day) break;
+        const count = PRAYERS.filter(p => day.prayers[p.key]).length;
+        if (day.rest || count === 5) streak += 1;
+        else break;
+      }
+      return streak;
+    }
+
+    function getGreeting() {
+      const h = new Date().getHours();
+      const namePart = state.nickname.trim() ? ` يا ${state.nickname.trim()}` : ' يا جميلة';
+      if (h >= 5 && h < 12) return `صباح النور${namePart}`;
+      if (h >= 12 && h < 17) return `يومك هادئ ومبارك${namePart}`;
+      if (h >= 17 && h < 21) return `مساء السكينة${namePart}`;
+      return `ليلة هادئة ومطمئنة${namePart}`;
+    }
+
+    function getNextPrayerInfo() {
+      const now = new Date();
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      for (const p of PRAYERS) {
+        const t = state.times[p.key];
+        if (!t) continue;
+        const [hh, mm] = t.split(':').map(n => parseInt(n, 10));
+        const pSec = hh * 3600 + mm * 60;
+        if (pSec > nowSec) return { prayer: p, diffSec: pSec - nowSec, timeStr: t };
+      }
+      const f = state.times.Fajr || '05:15';
+      const [fh, fm] = f.split(':').map(n => parseInt(n, 10));
+      return { prayer: PRAYERS[0], diffSec: (86400 - nowSec) + (fh * 3600 + fm * 60), timeStr: f };
+    }
+
+    function formatCountdown(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateCountdownTick() {
+      const info = getNextPrayerInfo();
+      const cityLabel = CITY_META[state.city]?.label || state.city;
+      document.getElementById('nextPrayerName').textContent = info.prayer.name;
+      document.getElementById('nextPrayerTimeLabel').textContent = `الساعة ${format12h(info.timeStr)} • ${cityLabel}`;
+      document.getElementById('countdownClock').textContent = formatCountdown(info.diff
