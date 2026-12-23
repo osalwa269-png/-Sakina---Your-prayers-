@@ -1132,3 +1132,474 @@
       document.getElementById('nextPrayerName').textContent = info.prayer.name;
       document.getElementById('nextPrayerTimeLabel').textContent = `الساعة ${format12h(info.timeStr)} • ${cityLabel}`;
       document.getElementById('countdownClock').textContent = formatCountdown(info.diff
+    }
+
+    function applyTheme() {
+      document.body.setAttribute('data-theme', state.theme || 'rose');
+      document.querySelectorAll('.theme-opt').forEach(btn => {
+        const isActive = btn.dataset.theme === state.theme;
+        btn.style.borderWidth = isActive ? '2px' : '1px';
+        btn.style.transform = isActive ? 'scale(1.03)' : 'scale(1)';
+      });
+    }
+
+    function updateRestTogglesUI(isRest) {
+      const quickBtn = document.getElementById('quickRestToggle');
+      const quickText = document.getElementById('quickRestText');
+      if (isRest) {
+        quickBtn.style.background = '#eee9fc';
+        quickBtn.style.borderColor = '#bfa8ed';
+        quickBtn.style.color = '#5b3e96';
+        quickText.textContent = 'يوم راحة';
+      } else {
+        quickBtn.style.background = 'var(--bg-card)';
+        quickBtn.style.borderColor = 'var(--border-soft)';
+        quickBtn.style.color = 'var(--text-main)';
+        quickText.textContent = 'أيام الراحة';
+      }
+      ['trackerRestToggle', 'settingsRestToggle'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('on', isRest);
+        el.setAttribute('aria-checked', String(isRest));
+      });
+    }
+
+    function renderDates() {
+      try {
+        const greg = new Intl.DateTimeFormat('ar-EG', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+        }).format(new Date());
+        document.getElementById('headerDates').textContent = `${greg} • ${state.hijriLabel}`;
+      } catch (e) {}
+    }
+
+    function renderHome() {
+      const day = ensureDay(getTodayKey());
+      const streak = calculateStreak();
+      const doneCount = PRAYERS.filter(p => day.prayers[p.key]).length;
+      const pct = Math.round((doneCount / 5) * 100);
+      const nextInfo = getNextPrayerInfo();
+
+      document.getElementById('greetingText').textContent = getGreeting();
+      document.getElementById('heroStreakCount').textContent = toArabicNum(streak);
+      document.getElementById('heroStreakSub').textContent = day.rest ? 'سلسلتك محفوظة' : 'يوم متتالي';
+      document.getElementById('todayProgressLabel').textContent = day.rest ? 'يوم راحة' : `${toArabicNum(doneCount)} من ٥`;
+      document.getElementById('prayerPercentBadge').textContent = `${pct}%`;
+
+      updateRestTogglesUI(!!day.rest);
+      document.getElementById('restBanner').classList.toggle('hidden', !day.rest);
+      document.getElementById('prayersCard').classList.toggle('hidden', !!day.rest);
+      document.getElementById('restWorshipCard').classList.toggle('hidden', !day.rest);
+
+      const listEl = document.getElementById('prayerList');
+      listEl.innerHTML = '';
+      PRAYERS.forEach(p => {
+        const isDone = !!day.prayers[p.key];
+        const isCurrent = nextInfo.prayer.key === p.key && !isDone;
+        const btn = document.createElement('button');
+        btn.className = `prayer-item w-full rounded-2xl p-3 flex items-center justify-between text-right ${isDone ? 'done' : ''} ${isCurrent ? 'current' : ''}`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <div class="check-circle">${isDone ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}</div>
+            <div class="prayer-icon-box"><i data-lucide="${p.icon}" class="w-4 h-4"></i></div>
+            <div>
+              <div class="font-bold text-sm flex items-center gap-1.5">
+                <span>${p.name}</span>
+                ${isCurrent ? `<span class="text-[10px] px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent-dark);">القادمة</span>` : ''}
+              </div>
+              <div class="text-xs mt-0.5" style="color: var(--text-muted);">${isDone ? 'تقبّل الله منكِ' : 'اضغطي بعد ما تصلّيها'}</div>
+            </div>
+          </div>
+          <div class="text-sm font-bold tabular-nums" style="color: var(--text-main);">${format12h(state.times[p.key])}</div>
+        `;
+        btn.addEventListener('click', () => {
+          day.prayers[p.key] = !day.prayers[p.key];
+          saveState();
+          const newCount = PRAYERS.filter(x => day.prayers[x.key]).length;
+          if (day.prayers[p.key]) {
+            if (newCount === 5) {
+              playChime(true);
+              softConfetti();
+              showToast('ما شاء الله! خلّصتي صلواتك الخمس النهارده');
+            } else {
+              playChime(false);
+              showToast(`تقبّل الله صلاة ${p.name}`);
+            }
+          }
+          renderHome();
+        });
+        listEl.appendChild(btn);
+      });
+
+      const sunnahEl = document.getElementById('sunnahChips');
+      sunnahEl.innerHTML = '';
+      SUNNAH_LIST.forEach(s => {
+        const done = !!day.sunnah[s.key];
+        const chip = document.createElement('button');
+        chip.className = `chip-btn px-3 py-1.5 rounded-full text-xs ${done ? 'done' : ''}`;
+        chip.textContent = s.name;
+        chip.addEventListener('click', () => {
+          day.sunnah[s.key] = !day.sunnah[s.key];
+          saveState();
+          if (day.sunnah[s.key]) { playChime(false); showToast(`أجرك على الله في ${s.name}`); }
+          renderHome();
+        });
+        sunnahEl.appendChild(chip);
+      });
+
+      if (day.rest) {
+        const rwEl = document.getElementById('restWorshipList');
+        rwEl.innerHTML = '';
+        let rwDone = 0;
+        REST_WORSHIP.forEach(w => {
+          const isDone = !!day.restActs[w.key];
+          if (isDone) rwDone++;
+          const btn = document.createElement('button');
+          btn.className = `prayer-item w-full rounded-2xl p-3 flex items-center justify-between text-right ${isDone ? 'done' : ''}`;
+          btn.innerHTML = `
+            <div class="flex items-center gap-3">
+              <div class="check-circle">${isDone ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}</div>
+              <div>
+                <div class="font-bold text-sm">${w.name}</div>
+                <div class="text-xs" style="color: var(--text-muted);">${w.note}</div>
+              </div>
+            </div>
+          `;
+          btn.addEventListener('click', () => {
+            day.restActs[w.key] = !day.restActs[w.key];
+            saveState();
+            if (day.restActs[w.key]) playChime(false);
+            renderHome();
+          });
+          rwEl.appendChild(btn);
+        });
+        document.getElementById('restWorshipCount').textContent = `${toArabicNum(rwDone)} / ٤`;
+      }
+
+      const w = WHISPERS[state.whisperIdx % WHISPERS.length];
+      document.getElementById('whisperText').textContent = w.text;
+      document.getElementById('whisperSource').textContent = w.source;
+      updateCountdownTick();
+      refreshIcons();
+    }
+
+    function toggleRestMode() {
+      const day = ensureDay(getTodayKey());
+      day.rest = !day.rest;
+      saveState();
+      showToast(day.rest ? 'تم تفعيل أيام الراحة — سلسلتك محفوظة' : 'رجعنا لجدول الصلوات');
+      renderHome();
+      if (document.getElementById('tab-tracker').classList.contains('active')) renderTracker();
+    }
+
+    function renderTracker() {
+      document.getElementById('trackerStreak').textContent = toArabicNum(calculateStreak());
+      const labels = [], dataVals = [], bgColors = [];
+      const stripEl = document.getElementById('sevenDaysStrip');
+      stripEl.innerHTML = '';
+
+      const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#d96b8a';
+      const accentSoft = getComputedStyle(document.body).getPropertyValue('--accent-soft').trim() || '#f9d8e2';
+      const perPrayer = { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 };
+      let activeDays = 0;
+
+      for (let i = 6; i >= 0; i--) {
+        const key = getDateKeyOffset(i);
+        const dt = new Date();
+        dt.setDate(dt.getDate() - i);
+        const dayName = i === 0 ? 'اليوم' : new Intl.DateTimeFormat('ar-EG', { weekday: 'short' }).format(dt);
+        labels.push(dayName);
+
+        const day = state.days[key];
+        const count = day ? PRAYERS.filter(p => day.prayers[p.key]).length : 0;
+        const isRest = !!(day && day.rest);
+
+        if (isRest) { dataVals.push(5); bgColors.push('#b9a1e3'); }
+        else {
+          dataVals.push(count);
+          bgColors.push(count === 5 ? accent : accentSoft);
+          if (day && count > 0) activeDays++;
+          if (day) PRAYERS.forEach(p => { if (day.prayers[p.key]) perPrayer[p.key]++; });
+        }
+
+        const dotBg = isRest ? '#b9a1e3' : count === 5 ? accent : count > 0 ? accentSoft : '#f1eaec';
+        const dotText = isRest ? 'ر' : count > 0 ? toArabicNum(count) : '·';
+        const cell = document.createElement('div');
+        cell.className = 'flex flex-col items-center gap-1';
+        cell.innerHTML = `
+          <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold" style="background: ${dotBg}; color: ${(isRest || count === 5) ? '#fff' : 'var(--text-main)'};">${dotText}</div>
+          <span class="text-[10px]" style="color: var(--text-muted);">${dayName}</span>
+        `;
+        stripEl.appendChild(cell);
+      }
+
+      const ctx = document.getElementById('weeklyChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'الصلوات', data: dataVals, backgroundColor: bgColors, borderRadius: 10, maxBarThickness: 28 }] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { min: 0, max: 5, ticks: { stepSize: 1, font: { family: 'Tajawal' } }, grid: { color: 'rgba(139, 109, 119, 0.1)' } },
+            x: { ticks: { font: { family: 'Tajawal', size: 11 } }, grid: { display: false } }
+          }
+        }
+      });
+
+      const barsEl = document.getElementById('perPrayerBars');
+      barsEl.innerHTML = '';
+      let lowest = { name: 'الفجر', val: 8 };
+      PRAYERS.forEach(p => {
+        const val = perPrayer[p.key];
+        const pct = Math.round((val / 7) * 100);
+        if (val < lowest.val) lowest = { name: p.name, val };
+        const row = document.createElement('div');
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-bold">${p.name}</span>
+            <span style="color: var(--text-muted);">${toArabicNum(val)} من ٧ أيام</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: var(--bg-soft);">
+            <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background: var(--accent);"></div>
+          </div>
+        `;
+        barsEl.appendChild(row);
+      });
+
+      document.getElementById('trackerTip').textContent = activeDays === 0
+        ? 'ابدئي النهارده بصلاة واحدة بس في وقتها — ومع الوقت هتلاقي الرسمة كلها اتملت.'
+        : `أكتر صلاة تستاهل تركيز لطيف الأسبوع ده هي صلاة ${lowest.name}.`;
+    }
+
+    function renderTasbih() {
+      document.getElementById('tasbihCount').textContent = state.tasbih.count;
+      document.getElementById('tasbihTotal').textContent = state.tasbih.total;
+      document.getElementById('tasbihPhrase').value = state.tasbih.phrase || 'سبحان الله';
+      document.getElementById('tasbihTargetLabel').textContent = state.tasbih.target === 0 ? 'عدد مفتوح' : `من ${state.tasbih.target}`;
+      document.querySelectorAll('.tasbih-target').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.target) === Number(state.tasbih.target));
+      });
+    }
+
+    function renderAzkar() {
+      const cat = state.activeAzkarCat || 'quran';
+      document.querySelectorAll('.azkar-cat').forEach(btn => btn.classList.toggle('active', btn.dataset.cat === cat));
+      const listEl = document.getElementById('azkarList');
+      listEl.innerHTML = '';
+      (AZKAR_DATA[cat] || []).forEach(item => {
+        const cur = state.azkarProgress[item.id] || 0;
+        const done = cur >= item.count;
+        const pct = Math.min(100, Math.round((cur / item.count) * 100));
+        const card = document.createElement('div');
+        card.className = 'card p-4 cursor-pointer select-none transition-all';
+        if (done) card.style.background = 'var(--bg-soft)';
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-xs" style="color: var(--accent-dark);">${item.title}</span>
+            <span class="text-[11px] font-bold" style="color: ${done ? 'var(--secondary)' : 'var(--text-muted)'};">${done ? 'مكتمل' : `${toArabicNum(cur)} / ${toArabicNum(item.count)}`}</span>
+          </div>
+          <p class="font-serif-ar text-lg leading-loose mb-3" style="color: var(--text-main);">${item.text}</p>
+          <div class="w-full h-1.5 rounded-full overflow-hidden mb-2" style="background: var(--border-soft);">
+            <div class="h-full rounded-full transition-all duration-200" style="width: ${pct}%; background: ${done ? 'var(--secondary)' : 'var(--accent)'};"></div>
+          </div>
+          <div class="flex justify-end">
+            <button class="reset-dhikr px-2.5 py-1 rounded-full pill-btn text-[11px]" data-id="${item.id}">إعادة</button>
+          </div>
+        `;
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.reset-dhikr')) {
+            e.stopPropagation();
+            state.azkarProgress[item.id] = 0;
+            saveState();
+            renderAzkar();
+            return;
+          }
+          if (cur < item.count) {
+            state.azkarProgress[item.id] = cur + 1;
+            saveState();
+            if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
+            playChime(cur + 1 === item.count);
+            renderAzkar();
+          }
+        });
+        listEl.appendChild(card);
+      });
+    }
+
+    function renderQibla() {
+      const cityLabel = CITY_META[state.city]?.label || state.city;
+      document.getElementById('qiblaCityBadge').textContent = `${cityLabel} • ${state.qiblaAngle.toFixed(1)}°`;
+      document.getElementById('qiblaDistance').textContent = `${state.qiblaDist.toLocaleString('en-US')} كم`;
+      document.getElementById('kaabaPointer').style.transform = `rotate(${state.qiblaAngle}deg)`;
+      const lastThird = computeLastThird(state.times.Maghrib, state.times.Fajr);
+      const rows = [
+        { label: 'الفجر', time: state.times.Fajr, icon: 'sunrise' },
+        { label: 'الشروق', time: state.times.Sunrise, icon: 'sun-dim' },
+        { label: 'الظهر', time: state.times.Dhuhr, icon: 'sun' },
+        { label: 'العصر', time: state.times.Asr, icon: 'cloud-sun' },
+        { label: 'المغرب', time: state.times.Maghrib, icon: 'sunset' },
+        { label: 'العشاء', time: state.times.Isha, icon: 'moon' },
+        { label: 'ثلث الليل الأخير', time: lastThird, icon: 'sparkles' }
+      ];
+      const tb = document.getElementById('fullTimetable');
+      tb.innerHTML = '';
+      rows.forEach(r => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between py-2.5 text-sm';
+        div.innerHTML = `
+          <span class="font-bold flex items-center gap-2">
+            <i data-lucide="${r.icon}" class="w-4 h-4" style="color: var(--accent);"></i>
+            <span>${r.label}</span>
+          </span>
+          <span class="font-bold tabular-nums" style="color: var(--accent-dark);">${format12h(r.time)}</span>
+        `;
+        tb.appendChild(div);
+      });
+      document.getElementById('timesSourceNote').textContent = state.timesSource;
+      refreshIcons();
+    }
+
+    function openFocusOverlay(mins) {
+      focusSecLeft = mins * 60;
+      const np = getNextPrayerInfo().prayer;
+      document.getElementById('focusPrayerLabel').textContent = `وقت السكينة والخشوع — ${np.name}`;
+      document.getElementById('focusTimerText').textContent = `${String(mins).padStart(2, '0')}:00`;
+      document.getElementById('focusOverlay').classList.add('open');
+      clearInterval(focusInt);
+      focusInt = setInterval(() => {
+        focusSecLeft--;
+        if (focusSecLeft <= 0) {
+          clearInterval(focusInt);
+          document.getElementById('focusTimerText').textContent = '00:00';
+          playChime(true);
+          showToast('تقبّل الله منكِ');
+          return;
+        }
+        const m = Math.floor(focusSecLeft / 60);
+        const s = focusSecLeft % 60;
+        document.getElementById('focusTimerText').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }, 1000);
+      refreshIcons();
+    }
+
+    async function fetchPrayerTimesByCity() {
+      const meta = CITY_META[state.city] || CITY_META.Cairo;
+      try {
+        const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(state.city)}&country=${encodeURIComponent(meta.country)}&method=${state.method}`);
+        if (!res.ok) throw new Error('network');
+        const json = await res.json();
+        const t = json?.data?.timings;
+        if (t && t.Fajr) {
+          state.times = { Fajr: t.Fajr.slice(0, 5), Sunrise: t.Sunrise.slice(0, 5), Dhuhr: t.Dhuhr.slice(0, 5), Asr: t.Asr.slice(0, 5), Maghrib: t.Maghrib.slice(0, 5), Isha: t.Isha.slice(0, 5) };
+          const h = json?.data?.date?.hijri;
+          if (h) state.hijriLabel = `${toArabicNum(h.day)} ${h.month?.ar || ''} ${toArabicNum(h.year)} هـ`;
+          state.qiblaAngle = meta.qibla; state.qiblaDist = meta.dist;
+          state.timesSource = `محدّثة من Aladhan • ${meta.label}`;
+          saveState(); renderDates(); renderHome(); renderQibla();
+          showToast(`تم تحديث مواقيت ${meta.label}`);
+        }
+      } catch (e) {
+        state.qiblaAngle = meta.qibla; state.qiblaDist = meta.dist;
+        state.timesSource = `${meta.label} • باستخدام الجدول المحفوظ محلياً`;
+        saveState(); renderQibla();
+        showToast('تم استخدام المواقيت المحفوظة');
+      }
+    }
+
+    function renderSettings() {
+      document.getElementById('nicknameInput').value = state.nickname || '';
+      document.getElementById('citySelect').value = state.city || 'Cairo';
+      document.getElementById('methodSelect').value = state.method || '5';
+      const st = document.getElementById('soundToggle');
+      st.classList.toggle('on', !!state.soundEnabled);
+      st.setAttribute('aria-checked', String(!!state.soundEnabled));
+      updateRestTogglesUI(!!ensureDay(getTodayKey()).rest);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add('active');
+      if (tabId === 'tracker') renderTracker();
+      if (tabId === 'azkar') { renderTasbih(); renderAzkar(); }
+      if (tabId === 'qibla') renderQibla();
+      if (tabId === 'settings') renderSettings();
+      if (tabId === 'home') renderHome();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      refreshIcons();
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => {
+          const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        });
+      }
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      return Promise.resolve();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('quickRestToggle').addEventListener('click', toggleRestMode);
+    document.getElementById('trackerRestToggle').addEventListener('click', toggleRestMode);
+    document.getElementById('settingsRestToggle').addEventListener('click', toggleRestMode);
+    document.getElementById('homeFocusLaunch').addEventListener('click', () => openFocusOverlay(5));
+    document.getElementById('closeFocusBtn').addEventListener('click', () => { clearInterval(focusInt); document.getElementById('focusOverlay').classList.remove('open'); });
+    document.querySelectorAll('.focus-preset').forEach(b => { b.addEventListener('click', () => { document.querySelectorAll('.focus-preset').forEach(x => x.classList.remove('active')); b.classList.add('active'); openFocusOverlay(Number(b.dataset.min)); }); });
+    document.getElementById('focusDoneBtn').addEventListener('click', () => {
+      clearInterval(focusInt); document.getElementById('focusOverlay').classList.remove('open');
+      const day = ensureDay(getTodayKey()); const np = getNextPrayerInfo().prayer; day.prayers[np.key] = true; saveState(); playChime(true); softConfetti(); showToast(`تقبّل الله صلاة ${np.name}`); renderHome();
+    });
+    document.getElementById('nextWhisperBtn').addEventListener('click', () => { state.whisperIdx = (state.whisperIdx + 1) % WHISPERS.length; saveState(); renderHome(); });
+    document.getElementById('copyWhisperBtn').addEventListener('click', () => { const w = WHISPERS[state.whisperIdx % WHISPERS.length]; copyTextFallback(`${w.text} — ${w.source}`).then(() => showToast('تم نسخ الهمسة')); });
+    document.getElementById('tasbihBtn').addEventListener('click', () => { state.tasbih.count += 1; state.tasbih.total += 1; if (navigator.vibrate) try { navigator.vibrate(14); } catch (_) {} const reached = state.tasbih.target > 0 && state.tasbih.count === state.tasbih.target; playChime(reached); if (reached) { softConfetti(); showToast('ما شاء الله! تمّت التسبيحات'); } saveState(); renderTasbih(); });
+    document.getElementById('tasbihResetBtn').addEventListener('click', () => { state.tasbih.count = 0; saveState(); renderTasbih(); });
+    document.getElementById('tasbihPhrase').addEventListener('change', (e) => { state.tasbih.phrase = e.target.value; state.tasbih.count = 0; saveState(); renderTasbih(); });
+    document.querySelectorAll('.tasbih-target').forEach(btn => { btn.addEventListener('click', () => { state.tasbih.target = Number(btn.dataset.target); state.tasbih.count = 0; saveState(); renderTasbih(); }); });
+    document.querySelectorAll('.azkar-cat').forEach(btn => { btn.addEventListener('click', () => { state.activeAzkarCat = btn.dataset.cat; saveState(); renderAzkar(); }); });
+    document.getElementById('manualHeadingSlider').addEventListener('input', (e) => { const deg = Number(e.target.value); document.getElementById('headingReadout').textContent = `${deg}°`; document.getElementById('compassDial').style.transform = `rotate(${-deg}deg)`; });
+    document.getElementById('enableCompassBtn').addEventListener('click', () => {
+      if (typeof DeviceOrientationEvent === 'undefined') { showToast('استخدمي السلايدر لتدوير البوصلة'); return; }
+      const onOri = (ev) => { const h = ev.webkitCompassHeading ?? (ev.alpha != null ? 360 - ev.alpha : null); if (h != null) { const r = Math.round(h); document.getElementById('headingReadout').textContent = `${r}°`; document.getElementById('compassDial').style.transform = `rotate(${-r}deg)`; } };
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') { DeviceOrientationEvent.requestPermission().then(res => { if (res === 'granted') { window.addEventListener('deviceorientation', onOri); showToast('تم تفعيل البوصلة'); } }).catch(() => showToast('استخدمي السلايدر')); }
+      else { window.addEventListener('deviceorientation', onOri); showToast('تم تفعيل مستشعر البوصلة'); }
+    });
+    document.getElementById('gpsUpdateBtn').addEventListener('click', () => {
+      if (!navigator.geolocation) { showToast('الموقع غير مدعوم'); return; }
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude } = pos.coords; const kLat = 21.422487 * Math.PI / 180, kLng = 39.826206 * Math.PI / 180; const uLat = latitude * Math.PI / 180, uLng = longitude * Math.PI / 180; const dLng = kLng - uLng;
+        let brng = Math.atan2(Math.sin(dLng), Math.cos(uLat) * Math.tan(kLat) - Math.sin(uLat) * Math.cos(dLng)) * 180 / Math.PI;
+        state.qiblaAngle = (brng + 360) % 360; const dLat = kLat - uLat; const a = Math.sin(dLat / 2) ** 2 + Math.cos(uLat) * Math.cos(kLat) * Math.sin(dLng / 2) ** 2; state.qiblaDist = Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        saveState(); renderQibla(); showToast('تم تحديث القبلة لموقعك');
+      }, () => showToast('لم يتم منح إذن الموقع'));
+    });
+    document.getElementById('refreshTimesBtn').addEventListener('click', fetchPrayerTimesByCity);
+    document.getElementById('nicknameInput').addEventListener('input', (e) => { state.nickname = e.target.value; saveState(); document.getElementById('greetingText').textContent = getGreeting(); });
+    document.querySelectorAll('.theme-opt').forEach(btn => { btn.addEventListener('click', () => { state.theme = btn.dataset.theme; saveState(); applyTheme(); if (document.getElementById('tab-tracker').classList.contains('active')) renderTracker(); showToast('تم تغيير اللون'); }); });
+    document.getElementById('soundToggle').addEventListener('click', () => { state.soundEnabled = !state.soundEnabled; saveState(); renderSettings(); if (state.soundEnabled) playChime(false); });
+    document.getElementById('citySelect').addEventListener('change', (e) => { state.city = e.target.value; saveState(); fetchPrayerTimesByCity(); });
+    document.getElementById('methodSelect').addEventListener('change', (e) => { state.method = e.target.value; saveState(); fetchPrayerTimesByCity(); });
+    document.getElementById('exportBtn').addEventListener('click', () => { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `sakina-backup-${getTodayKey()}.json`; a.click(); URL.revokeObjectURL(url); showToast('تم تحميل النسخة الاحتياطية'); });
+    const modal = document.getElementById('confirmModal');
+    document.getElementById('resetAllBtn').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('modalCancel').addEventListener('click', () => modal.classList.remove('open'));
+    document.getElementById('modalConfirm').addEventListener('click', () => { state = defaultState(); saveState(); modal.classList.remove('open'); applyTheme(); renderDates(); renderHome(); renderSettings(); showToast('تم مسح البيانات'); });
+
+    applyTheme();
+    renderDates();
+    renderHome();
+    renderTasbih();
+    renderAzkar();
+    renderQibla();
+    renderSettings();
+    refreshIcons();
+    clearInterval(countdownTimer);
+    countdownTimer = setInterval(updateCountdownTick, 1000);
+  </script>
+</body>
+</html>
