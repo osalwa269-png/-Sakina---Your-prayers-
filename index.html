@@ -117,7 +117,8 @@ d<!DOCTYPE html>
       box-shadow: var(--shadow-soft);
     }
     .hero-card {
-      background: linear-gradient(135deg, #ffe0ee 0%, #f48ab7 35%, #f48ab7 70%, #e06299 100%);
+      background: linear-gradient(135deg, #ffb6d6 0%, #f48ab7 55%, #e46aa0 100%);
+border-radius: 26px;
       border-radius: 26pxbox     box-shadow: var(--shadow-soft);
       position: relative;
       overflow: hidden;
@@ -127,25 +128,20 @@ d<!DOCTYPE html>
       border: 1px solid #d7c7f3;
       color: #46326e;
     }
-
     .prayer-item {
       transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
       border: 1px solid var(--border-soft);
       background: var(--bg-card);
     }
-
     .prayer-item:active { transform: scale(0.985); }
-
     .prayer-item.done {
       background: var(--bg-soft);
       border-color: var(--accent-soft);
     }
-
     .prayer-item.current {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
-
     .check-circle {
       width: 26px;
       height: 26px;
@@ -157,13 +153,11 @@ d<!DOCTYPE html>
       transition: all 0.2s ease;
       flex-shrink: 0;
     }
-
     .prayer-item.done .check-circle {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
     }
-
     .prayer-icon-box {
       width: 34px;
       height: 34px;
@@ -175,7 +169,6 @@ d<!DOCTYPE html>
       justify-content: center;
       flex-shrink: 0;
     }
-
     .nav-bar-wrap {
       position: fixed;
       bottom: 0;
@@ -190,7 +183,6 @@ d<!DOCTYPE html>
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border-soft);
     }
-
     .nav-bar {
       width: 100%;
       max-width: 560px;
@@ -199,7 +191,6 @@ d<!DOCTYPE html>
       gap: 4px;
       padding: 8px 10px;
     }
-
     .nav-btn {
       color: var(--text-muted);
       transition: color 0.18s ease, background-color 0.18s ease;
@@ -211,48 +202,40 @@ d<!DOCTYPE html>
       gap: 3px;
       font-size: 11px;
     }
-
     .nav-btn.active {
       color: var(--accent-dark);
       background: var(--bg-soft);
       font-weight: 700;
     }
-
     .tab-pane { display: none; animation: fadeIn 0.22s ease; }
     .tab-pane.active { display: block; }
-
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
     .pill-btn {
       border: 1px solid var(--border-soft);
       background: #fff;
       color: var(--text-muted);
       transition: all 0.18s ease;
     }
-
     .pill-btn.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
     }
-
     .chip-btn {
       border: 1px solid var(--border-soft);
       background: var(--bg-page);
       color: var(--text-muted);
       transition: all 0.18s ease;
     }
-
     .chip-btn.done {
       background: var(--secondary-soft);
       border-color: var(--secondary);
       color: var(--secondary);
       font-weight: 700;
     }
-
     .toast {
       position: fixed;
       top: 16px;
@@ -272,9 +255,7 @@ d<!DOCTYPE html>
       text-align: center;
       box-shadow: 0 10px 24px rgba(74, 46, 56, 0.2);
     }
-
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
     .toggle-switch {
       width: 48px;
       height: 28px;
@@ -285,9 +266,7 @@ d<!DOCTYPE html>
       transition: background-color 0.2s ease;
       flex-shrink: 0;
     }
-
     .toggle-switch.on { background: var(--accent); }
-
     .toggle-switch::after {
       content: '';
       position: absolute;
@@ -300,9 +279,7 @@ d<!DOCTYPE html>
       transition: transform 0.2s ease;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
     }
-
     .toggle-switch.on::after { transform: translateX(-20px); }
-
     .compass-ring {
       width: 216px;
       height: 216px;
@@ -339,7 +316,7 @@ d<!DOCTYPE html>
     .breath-ring {
       width: 192px;
       height: 192px;
-      border-radius: 999px;
+      background: linear-gradient(135deg, #ffb6d6 0%, #f48ab7 55%, #e46aa0 100%);
       border: 2px solid var(--accent);
       background: var(--bg-card);
       box-shadow: var(--shadow-soft);
@@ -349,12 +326,10 @@ d<!DOCTYPE html>
       justify-content: center;
       animation: breathe 6s ease-in-out infinite;
     }
-
     @keyframes breathe {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.06); }
     }
-
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -373,9 +348,7 @@ d<!DOCTYPE html>
   </style>
 </head>
 <body data-theme="rose">
-
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
   <!-- Confirm Reset Modal -->
   <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="card w-full max-w-sm p-5 text-center">
@@ -390,7 +363,6 @@ d<!DOCTYPE html>
       </div>
     </div>
   </div>
-
   <!-- Calm Focus Overlay -->
   <div id="focusOverlay" class="focus-overlay" role="dialog" aria-modal="true">
     <div class="w-full max-w-md flex items-center justify-between">
@@ -403,7 +375,6 @@ d<!DOCTYPE html>
         <span>إنهاء</span>
       </button>
     </div>
-
     <div class="flex flex-col items-center">
       <p id="focusPrayerLabel" class="text-sm mb-6" style="color: var(--text-muted);">سيبي الموبايل بهدوء وأقبلي على صلاتك</p>
       <div class="breath-ring">
@@ -414,7 +385,6 @@ d<!DOCTYPE html>
         اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ
       </p>
     </div>
-
     <div class="w-full max-w-sm space-y-3">
       <div class="flex justify-center gap-2">
         <button class="focus-preset pill-btn active px-3.5 py-1.5 rounded-full text-xs font-bold" data-min="5">5 د</button>
@@ -427,7 +397,6 @@ d<!DOCTYPE html>
       </button>
     </div>
   </div>
-
   <div class="app-shell">
     <!-- Top Header -->
     <header class="flex items-center justify-between mb-4">
